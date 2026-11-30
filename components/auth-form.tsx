@@ -1,10 +1,10 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import type { FormEvent } from "react";
+import { useState } from "react";
 
 type AuthFormProps = {
     mode: "signin" | "signup";
@@ -59,17 +59,26 @@ export function AuthForm({ mode }: AuthFormProps) {
                   });
 
             if (result.error) {
-                setErrorMessage(result.error.message || "Unable to authenticate. Please try again.");
+                setErrorMessage(
+                    result.error.message ||
+                        "Unable to authenticate. Please try again.",
+                );
                 return;
             }
 
-            setSuccessMessage(isSignUp ? "Account created. Opening your profile…" : "Signed in. Opening your profile…");
+            setSuccessMessage(
+                isSignUp
+                    ? "Account created. Opening your profile…"
+                    : "Signed in. Opening your profile…",
+            );
             window.setTimeout(() => {
                 router.replace("/profile");
                 router.refresh();
             }, 500);
         } catch {
-            setErrorMessage("Something went wrong. Check your connection and try again.");
+            setErrorMessage(
+                "Something went wrong. Check your connection and try again.",
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -81,13 +90,18 @@ export function AuthForm({ mode }: AuthFormProps) {
                 {isSignUp ? "Create an account" : "Sign in"}
             </h1>
             <p className="mt-2 text-base text-slate-600">
-                {isSignUp ? "Enter your details to get started." : "Enter your email and password."}
+                {isSignUp
+                    ? "Enter your details to get started."
+                    : "Enter your email and password."}
             </p>
 
             <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
                 {isSignUp && (
                     <div>
-                        <label htmlFor="name" className="mb-2 block text-base font-medium text-slate-800">
+                        <label
+                            htmlFor="name"
+                            className="mb-2 block text-base font-medium text-slate-800"
+                        >
                             Full name
                         </label>
                         <input
@@ -104,7 +118,10 @@ export function AuthForm({ mode }: AuthFormProps) {
                 )}
 
                 <div>
-                    <label htmlFor="email" className="mb-2 block text-base font-medium text-slate-800">
+                    <label
+                        htmlFor="email"
+                        className="mb-2 block text-base font-medium text-slate-800"
+                    >
                         Email
                     </label>
                     <input
@@ -120,7 +137,10 @@ export function AuthForm({ mode }: AuthFormProps) {
                 </div>
 
                 <div>
-                    <label htmlFor="password" className="mb-2 block text-base font-medium text-slate-800">
+                    <label
+                        htmlFor="password"
+                        className="mb-2 block text-base font-medium text-slate-800"
+                    >
                         Password
                     </label>
                     <div className="flex rounded-md border border-slate-300 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
@@ -128,17 +148,23 @@ export function AuthForm({ mode }: AuthFormProps) {
                             id="password"
                             name="password"
                             type={showPassword ? "text" : "password"}
-                            autoComplete={isSignUp ? "new-password" : "current-password"}
+                            autoComplete={
+                                isSignUp ? "new-password" : "current-password"
+                            }
                             minLength={8}
                             maxLength={128}
                             required
                             value={password}
-                            onChange={(event) => setPassword(event.target.value)}
+                            onChange={(event) =>
+                                setPassword(event.target.value)
+                            }
                             className="min-w-0 flex-1 rounded-md px-3 py-3 text-base text-slate-900 outline-none"
                         />
                         <button
                             type="button"
-                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-label={
+                                showPassword ? "Hide password" : "Show password"
+                            }
                             aria-pressed={showPassword}
                             onClick={() => setShowPassword(!showPassword)}
                             className="rounded-r-md px-3 text-sm font-medium text-blue-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600"
@@ -146,12 +172,19 @@ export function AuthForm({ mode }: AuthFormProps) {
                             {showPassword ? "Hide" : "Show"}
                         </button>
                     </div>
-                    {isSignUp && <p className="mt-1 text-sm text-slate-600">Use 8 to 128 characters.</p>}
+                    {isSignUp && (
+                        <p className="mt-1 text-sm text-slate-600">
+                            Use 8 to 128 characters.
+                        </p>
+                    )}
                 </div>
 
                 {isSignUp && (
                     <div>
-                        <label htmlFor="confirm-password" className="mb-2 block text-base font-medium text-slate-800">
+                        <label
+                            htmlFor="confirm-password"
+                            className="mb-2 block text-base font-medium text-slate-800"
+                        >
                             Confirm password
                         </label>
                         <input
@@ -163,7 +196,9 @@ export function AuthForm({ mode }: AuthFormProps) {
                             maxLength={128}
                             required
                             value={confirmPassword}
-                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            onChange={(event) =>
+                                setConfirmPassword(event.target.value)
+                            }
                             className="w-full rounded-md border border-slate-300 px-3 py-3 text-base text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                         />
                     </div>
@@ -185,7 +220,11 @@ export function AuthForm({ mode }: AuthFormProps) {
                     disabled={isSubmitting || Boolean(successMessage)}
                     className="w-full rounded-md bg-blue-700 px-4 py-3 text-base font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    {isSubmitting ? "Please wait…" : isSignUp ? "Create account" : "Sign in"}
+                    {isSubmitting
+                        ? "Please wait…"
+                        : isSignUp
+                          ? "Create account"
+                          : "Sign in"}
                 </button>
             </form>
 

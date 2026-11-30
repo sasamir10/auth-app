@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function SignOutButton() {
     const router = useRouter();
@@ -26,7 +26,9 @@ export function SignOutButton() {
             router.replace("/");
             router.refresh();
         } catch {
-            setErrorMessage("Something went wrong. Check your connection and try again.");
+            setErrorMessage(
+                "Something went wrong. Check your connection and try again.",
+            );
         } finally {
             setIsSubmitting(false);
         }

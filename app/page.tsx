@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import Link from "next/link";
 
 export default async function HomePage() {
     const session = await auth.api.getSession({ headers: await headers() });
@@ -11,17 +11,29 @@ export default async function HomePage() {
                 <Link href="/" className="text-xl font-semibold text-slate-900">
                     Auth Lab
                 </Link>
-                <nav aria-label="Main navigation" className="flex gap-5 text-base font-medium">
+                <nav
+                    aria-label="Main navigation"
+                    className="flex gap-5 text-base font-medium"
+                >
                     {session ? (
-                        <Link href="/profile" className="text-blue-700 hover:underline">
+                        <Link
+                            href="/profile"
+                            className="text-blue-700 hover:underline"
+                        >
                             Profile
                         </Link>
                     ) : (
                         <>
-                            <Link href="/signin" className="text-blue-700 hover:underline">
+                            <Link
+                                href="/signin"
+                                className="text-blue-700 hover:underline"
+                            >
                                 Sign in
                             </Link>
-                            <Link href="/signup" className="text-blue-700 hover:underline">
+                            <Link
+                                href="/signup"
+                                className="text-blue-700 hover:underline"
+                            >
                                 Sign up
                             </Link>
                         </>
@@ -34,7 +46,8 @@ export default async function HomePage() {
                     Welcome to Auth Lab
                 </h1>
                 <p className="mt-4 max-w-xl text-lg leading-7 text-slate-600">
-                    A small learning project for understanding registration, login, and secure sessions.
+                    A small learning project for understanding registration,
+                    login, and secure sessions.
                 </p>
                 {session && (
                     <p className="mt-6 text-base text-slate-700">
