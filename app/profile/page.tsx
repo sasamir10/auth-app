@@ -1,142 +1,61 @@
+import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/signout-button";
 import { auth } from "@/lib/auth";
-import {
-    ArrowLeft,
-    BadgeCheck,
-    CalendarDays,
-    Fingerprint,
-    Mail,
-    ShieldCheck,
-    UserRound,
-} from "lucide-react";
-import { headers } from "next/headers";
-import Link from "next/link";
-import { redirect } from "next/navigation";
 
 export default async function ProfilePage() {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) redirect("/signin");
+
+    if (!session) {
+        redirect("/signin");
+    }
+
     const user = session.user;
 
     return (
-        <main className="profile-page">
-            <header className="site-header shell">
-                <Link className="brand" href="/">
-                    <span className="brand-mark">
-                        <Fingerprint size={21} />
-                    </span>{" "}
-                    auth<span className="brand-muted">lab</span>
+        <main className="mx-auto min-h-screen w-full max-w-2xl px-6 py-12 sm:py-16">
+            <header className="flex items-center justify-between border-b border-slate-200 pb-5">
+                <Link href="/" className="text-xl font-semibold text-slate-900">
+                    Auth Lab
                 </Link>
                 <SignOutButton />
             </header>
-            <section className="profile-content shell">
-                <Link href="/" className="back-link">
-                    <ArrowLeft size={15} /> Home
-                </Link>
-                <div className="profile-heading">
-                    <span className="eyebrow">
-                        <span className="eyebrow-dot" /> PRIVATE PROFILE
-                    </span>
-                    <h1>Your account</h1>
-                    <p>
-                        This information comes from your verified server
-                        session.
-                    </p>
-                </div>
-                <div className="profile-card">
-                    <div className="profile-card-top">
-                        <div className="profile-avatar">
-                            <UserRound size={28} />
-                        </div>
-                        <div>
-                            <h2>{user.name}</h2>
-                            <p>{user.email}</p>
-                        </div>
-                        <span className="verified-pill">
-                            <ShieldCheck size={14} /> Authenticated
-                        </span>
+
+            <section className="py-10">
+                <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+                    Profile
+                </h1>
+                <p className="mt-2 text-base text-slate-600">
+                    You are signed in. This page is protected by a server-side session check.
+                </p>
+
+                <dl className="mt-8 divide-y divide-slate-200 rounded-md border border-slate-200 px-5">
+                    <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-base font-medium text-slate-700">Name</dt>
+                        <dd className="mt-1 break-words text-base text-slate-900 sm:col-span-2 sm:mt-0">
+                            {user.name}
+                        </dd>
                     </div>
-                    <div className="profile-details">
-                        <div className="detail-row">
-                            <span className="detail-icon">
-                                <UserRound size={17} />
-                            </span>
-                            <div>
-                                <span className="detail-label">Full name</span>
-                                <span className="detail-value">
-                                    {user.name}
-                                </span>
-                            </div>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-icon">
-                                <Mail size={17} />
-                            </span>
-                            <div>
-                                <span className="detail-label">
-                                    Email address
-                                </span>
-                                <span className="detail-value">
-                                    {user.email}
-                                </span>
-                            </div>
-                            <span
-                                className={
-                                    user.emailVerified
-                                        ? "email-state verified"
-                                        : "email-state"
-                                }
-                            >
-                                <BadgeCheck size={14} />{" "}
-                                {user.emailVerified
-                                    ? "Verified"
-                                    : "Not verified"}
-                            </span>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-icon">
-                                <Fingerprint size={17} />
-                            </span>
-                            <div>
-                                <span className="detail-label">User ID</span>
-                                <span className="detail-value id-value">
-                                    {user.id}
-                                </span>
-                            </div>
-                        </div>
-                        <div className="detail-row">
-                            <span className="detail-icon">
-                                <CalendarDays size={17} />
-                            </span>
-                            <div>
-                                <span className="detail-label">
-                                    Account created
-                                </span>
-                                <span className="detail-value">
-                                    {new Date(user.createdAt).toLocaleString(
-                                        "en",
-                                        {
-                                            dateStyle: "long",
-                                            timeStyle: "short",
-                                        },
-                                    )}
-                                </span>
-                            </div>
-                        </div>
+                    <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-base font-medium text-slate-700">Email</dt>
+                        <dd className="mt-1 break-words text-base text-slate-900 sm:col-span-2 sm:mt-0">
+                            {user.email}
+                        </dd>
                     </div>
-                    <div className="session-note">
-                        <ShieldCheck size={16} aria-hidden="true" /> Session
-                        validated on the server for this request.
+                    <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-base font-medium text-slate-700">User ID</dt>
+                        <dd className="mt-1 break-all font-mono text-sm text-slate-900 sm:col-span-2 sm:mt-0">
+                            {user.id}
+                        </dd>
                     </div>
-                </div>
-                <div className="learning-note">
-                    <span className="learning-spark">✳</span>
-                    <p>
-                        <strong>What’s happening?</strong> Better Auth reads the
-                        secure session cookie, validates it against MongoDB, and
-                        shares your user record with this server-rendered page.
-                    </p>
-                </div>
+                    <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-base font-medium text-slate-700">Email verified</dt>
+                        <dd className="mt-1 text-base text-slate-900 sm:col-span-2 sm:mt-0">
+                            {user.emailVerified ? "Yes" : "No"}
+                        </dd>
+                    </div>
+                </dl>
             </section>
         </main>
     );

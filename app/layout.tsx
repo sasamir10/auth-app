@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,13 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html lang="en" className="h-full antialiased">
-            <body className="min-h-full flex flex-col">
-                {children}
-                <Toaster
-                    position="top-right"
-                    toastOptions={{ duration: 4000 }}
-                />
-            </body>
+            <body className="min-h-screen bg-white text-slate-900">{children}</body>
         </html>
     );
 }

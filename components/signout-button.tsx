@@ -2,33 +2,51 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, LoaderCircle } from "lucide-react";
-import { Button } from "@heroui/react";
-import { toast } from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
+    const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
-  async function signOut() {
-    if (pending) return;
-    setPending(true);
-    try {
-      const { error } = await authClient.signOut();
-      if (error) {
-        toast.error("We couldn't sign you out. Please try again.");
-        setPending(false);
-        return;
-      }
-      toast.success("You’re signed out.");
-      router.replace("/");
-      router.refresh();
-    } catch {
-      toast.error("We couldn't sign you out. Check your connection and try again.");
-      setPending(false);
+    async function handleSignOut() {
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        setErrorMessage("");
+
+        try {
+            const { error } = await authClient.signOut();
+
+            if (error) {
+                setErrorMessage("Unable to sign out. Please try again.");
+                return;
+            }
+
+            router.replace("/");
+            router.refresh();
+        } catch {
+            setErrorMessage("Something went wrong. Check your connection and try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     }
-  }
 
-  return <Button variant="outline" isDisabled={pending} onPress={signOut} className="signout-button">{pending ? <LoaderCircle className="spin" size={16} /> : <LogOut size={16} />} Sign out</Button>;
+    return (
+        <div>
+            <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSubmitting}
+                className="rounded-md border border-slate-300 px-4 py-2 text-base font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                {isSubmitting ? "Signing out…" : "Log out"}
+            </button>
+            {errorMessage && (
+                <p role="alert" className="mt-2 text-sm text-red-700">
+                    {errorMessage}
+                </p>
+            )}
+        </div>
+    );
 }

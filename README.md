@@ -1,6 +1,6 @@
 # Auth Lab
 
-A small authentication learning app built with Next.js App Router, Better Auth, MongoDB, HeroUI, and Motion.
+A small authentication learning app built with Next.js App Router, Better Auth, and MongoDB. The interface uses Tailwind CSS and native form elements.
 
 ## Requirements
 
@@ -43,21 +43,20 @@ Email verification is not enabled: this learning app does not configure an email
 ## Project structure
 
 ```text
-src/
-  app/
-    api/auth/[...all]/route.ts  Better Auth request handler
-    profile/page.tsx            Server-verified protected profile
-    signin/page.tsx             Sign-in route
-    signup/page.tsx             Sign-up route
-    layout.tsx                  Shared metadata and toast host
-    page.tsx                    Session-aware public homepage
-  components/
-    auth-form.tsx               Sign-up/sign-in form and client calls
-    signout-button.tsx          Session invalidation control
-  lib/
-    auth.ts                     Better Auth and MongoDB adapter config
-    auth-client.ts              Browser authentication client
-    mongodb.ts                  Reused MongoDB client connection
+app/
+  api/auth/[...all]/route.ts  Better Auth request handler
+  profile/page.tsx            Server-verified protected profile
+  signin/page.tsx             Sign-in route
+  signup/page.tsx             Sign-up route
+  layout.tsx                  Shared metadata and styles
+  page.tsx                    Session-aware homepage
+components/
+  auth-form.tsx               Sign-up/sign-in form and client calls
+  signout-button.tsx          Session invalidation control
+lib/
+  auth.ts                     Better Auth and MongoDB adapter config
+  auth-client.ts              Browser authentication client
+  mongodb.ts                  Reused MongoDB client connection
 ```
 
 ## Checks
