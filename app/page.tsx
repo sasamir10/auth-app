@@ -17,9 +17,9 @@ export default async function Home() {
             <header className="site-header shell">
                 <Link className="brand" href="/" aria-label="Auth Lab home">
                     <span className="brand-mark">
-                        <Fingerprint size={21} />
+                        <Fingerprint size={20} />
                     </span>{" "}
-                    auth<span className="brand-muted">lab</span>
+                    auth <span className="brand-muted"> Lab</span>
                 </Link>
                 <nav className="header-nav" aria-label="Main navigation">
                     {session ? (
