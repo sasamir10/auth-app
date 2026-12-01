@@ -22,12 +22,18 @@ export function AuthForm({ mode }: AuthFormProps) {
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
+    const [infoMessage, setInfoMessage] = useState("");
+    const [showResend, setShowResend] = useState(false);
+    const [isResending, setIsResending] = useState(false);
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (isSubmitting || successMessage) return;
         setErrorMessage("");
         setSuccessMessage("");
+        setInfoMessage(""); // নতুন
+        setShowResend(false); // নতুন
 
         if (isSignUp && !name.trim()) {
             setErrorMessage("Enter your name.");
@@ -45,20 +51,35 @@ export function AuthForm({ mode }: AuthFormProps) {
         }
 
         setIsSubmitting(true);
-
         try {
             const result = isSignUp
                 ? await authClient.signUp.email({
                       name: name.trim(),
                       email: email.trim().toLowerCase(),
                       password,
+                      callbackURL: "/profile", // ভেরিফাই শেষে ইউজার যেখানে যাবে
                   })
                 : await authClient.signIn.email({
                       email: email.trim().toLowerCase(),
                       password,
+                      callbackURL: "/profile",
                   });
 
             if (result.error) {
+                console.log("AUTH ERROR:", result.error);
+                // অভেরিফায়েড ইউজার সাইন ইন করতে চাইলে সার্ভার 403 দেয়
+                if (
+                    !isSignUp &&
+                    (result.error.status === 403 ||
+                        result.error.code === "EMAIL_NOT_VERIFIED")
+                ) {
+                    setErrorMessage(
+                        "Your email is not verified yet. Check your inbox for the verification link.",
+                    );
+                    setShowResend(true);
+                    return;
+                }
+
                 setErrorMessage(
                     result.error.message ||
                         "Unable to authenticate. Please try again.",
@@ -66,11 +87,15 @@ export function AuthForm({ mode }: AuthFormProps) {
                 return;
             }
 
-            setSuccessMessage(
-                isSignUp
-                    ? "Account created. Opening your profile…"
-                    : "Signed in. Opening your profile…",
-            );
+            // সাইন আপ সফল হলেও এখন প্রোফাইলে পাঠানো যাবে না, কারণ ইউজার এখনো ভেরিফাইড নয়
+            if (isSignUp) {
+                setSuccessMessage(
+                    "Account created. We sent a verification link to your email. Open it to finish signing up.",
+                );
+                return;
+            }
+
+            setSuccessMessage("Signed in. Opening your profile…");
             window.setTimeout(() => {
                 router.replace("/profile");
                 router.refresh();
@@ -81,6 +106,34 @@ export function AuthForm({ mode }: AuthFormProps) {
             );
         } finally {
             setIsSubmitting(false);
+        }
+    }
+
+    async function handleResend() {
+        if (isResending) return;
+        setIsResending(true);
+        setErrorMessage("");
+        setInfoMessage("");
+
+        try {
+            const { error } = await authClient.sendVerificationEmail({
+                email: email.trim().toLowerCase(),
+                callbackURL: "/profile",
+            });
+
+            if (error) {
+                setErrorMessage(
+                    error.message ||
+                        "Could not send the email. Try again later.",
+                );
+                return;
+            }
+
+            setInfoMessage("Verification email sent. Check your inbox.");
+        } catch {
+            setErrorMessage("Something went wrong. Please try again.");
+        } finally {
+            setIsResending(false);
         }
     }
 
@@ -213,6 +266,23 @@ export function AuthForm({ mode }: AuthFormProps) {
                     <p role="status" className="text-base text-green-700">
                         {successMessage}
                     </p>
+                )}
+
+                {infoMessage && (
+                    <p role="status" className="text-base text-green-700">
+                        {infoMessage}
+                    </p>
+                )}
+
+                {showResend && (
+                    <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={isResending}
+                        className="text-base font-medium text-blue-700 underline underline-offset-2 disabled:opacity-60"
+                    >
+                        {isResending ? "Sending…" : "Resend verification email"}
+                    </button>
                 )}
 
                 <button
