@@ -32,8 +32,8 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (isSubmitting || successMessage) return;
         setErrorMessage("");
         setSuccessMessage("");
-        setInfoMessage(""); // নতুন
-        setShowResend(false); // নতুন
+        setInfoMessage("");
+        setShowResend(false);
 
         if (isSignUp && !name.trim()) {
             setErrorMessage("Enter your name.");
@@ -57,7 +57,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                       name: name.trim(),
                       email: email.trim().toLowerCase(),
                       password,
-                      callbackURL: "/profile", // ভেরিফাই শেষে ইউজার যেখানে যাবে
+                      callbackURL: "/profile",
                   })
                 : await authClient.signIn.email({
                       email: email.trim().toLowerCase(),
@@ -67,7 +67,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
             if (result.error) {
                 console.log("AUTH ERROR:", result.error);
-                // অভেরিফায়েড ইউজার সাইন ইন করতে চাইলে সার্ভার 403 দেয়
+
                 if (
                     !isSignUp &&
                     (result.error.status === 403 ||
@@ -87,7 +87,6 @@ export function AuthForm({ mode }: AuthFormProps) {
                 return;
             }
 
-            // সাইন আপ সফল হলেও এখন প্রোফাইলে পাঠানো যাবে না, কারণ ইউজার এখনো ভেরিফাইড নয়
             if (isSignUp) {
                 setSuccessMessage(
                     "Account created. We sent a verification link to your email. Open it to finish signing up.",
@@ -134,6 +133,18 @@ export function AuthForm({ mode }: AuthFormProps) {
             setErrorMessage("Something went wrong. Please try again.");
         } finally {
             setIsResending(false);
+        }
+    }
+
+    async function handleSocial(provider: "github" | "google") {
+        setErrorMessage("");
+        try {
+            await authClient.signIn.social({
+                provider,
+                callbackURL: "/profile",
+            });
+        } catch {
+            setErrorMessage("Could not start sign-in. Try again.");
         }
     }
 
@@ -297,6 +308,29 @@ export function AuthForm({ mode }: AuthFormProps) {
                           : "Sign in"}
                 </button>
             </form>
+
+            <div className="my-6 flex items-center gap-3">
+                <div className="h-px flex-1 bg-slate-200" />
+                <span className="text-sm text-slate-500">or</span>
+                <div className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            <div className="space-y-3">
+                <button
+                    type="button"
+                    onClick={() => handleSocial("google")}
+                    className="w-full rounded-md border border-slate-300 px-4 py-3 text-base font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                    Continue with Google
+                </button>
+                <button
+                    type="button"
+                    onClick={() => handleSocial("github")}
+                    className="w-full rounded-md border border-slate-300 px-4 py-3 text-base font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                    Continue with GitHub
+                </button>
+            </div>
 
             <p className="mt-6 text-base text-slate-700">
                 {isSignUp ? "Already have an account?" : "New to Auth Lab?"}{" "}

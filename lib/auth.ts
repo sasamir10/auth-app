@@ -14,20 +14,29 @@ export const auth = betterAuth({
         enabled: true,
         minPasswordLength: 8,
         maxPasswordLength: 128,
-        requireEmailVerification: true, // ভেরিফাই ছাড়া সাইন ইন করা যাবে না
+        requireEmailVerification: true,
     },
     emailVerification: {
         sendOnSignUp: true,
         autoSignInAfterVerification: true,
-        expiresIn: 3600, // ১ ঘণ্টা, সেকেন্ডে
+        expiresIn: 3600,
         sendVerificationEmail: async ({ user, url }) => {
-            // await না করলে সার্ভারলেস পরিবেশে ইমেইল যাওয়ার আগেই ফাংশন শেষ হয়ে যেতে পারে
-            // এখানে void ব্যবহার করলে সাইন আপ রেসপন্স দ্রুত আসে, কিন্তু ফেইলিউর ধরা যায় না
             await sendVerificationEmail({
                 to: user.email,
                 name: user.name,
                 url,
             });
+        },
+    },
+
+    socialProviders: {
+        github: {
+            clientId: process.env.GITHUB_CLIENT_ID as string,
+            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+        },
+        google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
         },
     },
 });
